@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tamil Nadu Voting — Vote Recorded</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root{--sky:#e8f4fd;--blue:#1a7abf;--blue-dark:#0f5a8e;--green:#1a9e5c;--green-dark:#0e6e3e;--green-light:#d4f0e4;--white:#ffffff;--ink:#0d1f2d;--muted:#526273;--border:#cde6f5;--shadow:0 8px 40px rgba(15,90,142,0.13)}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'DM Sans',sans-serif;background:var(--sky);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;position:relative;overflow:hidden}
+    body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 70% 50% at 50% 0%,rgba(26,154,92,0.1) 0%,transparent 60%),radial-gradient(ellipse 50% 40% at 20% 100%,rgba(26,122,191,0.1) 0%,transparent 50%);pointer-events:none}
+
+    .confetti-wrap{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+    .confetti-piece{position:absolute;top:-20px;animation:confettiFall linear forwards;opacity:0.85}
+
+    .container{position:relative;z-index:1;width:100%;max-width:460px;text-align:center}
+
+    .success-ring{width:88px;height:88px;margin:0 auto 22px;animation:popIn 0.6s cubic-bezier(0.34,1.56,0.64,1) both 0.2s}
+    .success-ring svg{width:100%;height:100%}
+    .check-circle{fill:none;stroke:var(--green);stroke-width:3;stroke-dasharray:276;stroke-dashoffset:276;animation:drawCircle 0.6s ease forwards 0.4s}
+    .check-mark{fill:none;stroke:var(--green);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60;animation:drawCheck 0.4s ease forwards 0.9s}
+
+    .title{font-size:34px;font-weight:600;color:var(--ink);line-height:1.15;margin-bottom:8px;animation:fadeUp 0.6s ease both 0.5s}
+    .subtitle{font-size:14px;color:var(--muted);font-weight:300;margin-bottom:32px;animation:fadeUp 0.6s ease both 0.6s}
+
+    .receipt{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:28px;margin-bottom:24px;box-shadow:var(--shadow);animation:fadeUp 0.6s ease both 0.7s;position:relative;overflow:hidden}
+    .receipt::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--blue),var(--green))}
+    .receipt-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px dashed var(--border);font-size:14px}
+    .receipt-row:last-child{border-bottom:none}
+    .receipt-label{color:var(--muted);font-size:11px;letter-spacing:0.1em;text-transform:uppercase}
+    .receipt-value{font-weight:500;color:var(--ink)}
+    .receipt-value.highlight{font-size:16px;font-weight:600;color:var(--green-dark)}
+    .receipt-id{font-family:monospace;font-size:12px;background:var(--sky);padding:3px 8px;border-radius:4px;letter-spacing:0.04em}
+
+    .actions{display:flex;flex-direction:column;gap:10px;animation:fadeUp 0.6s ease both 0.85s}
+    .btn-results{width:100%;padding:14px;background:linear-gradient(135deg,var(--blue),var(--blue-dark));color:#fff;border:none;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;display:block;transition:opacity 0.2s,transform 0.1s,box-shadow 0.2s;box-shadow:0 4px 18px rgba(15,90,142,0.28)}
+    .btn-results:hover{opacity:0.9;box-shadow:0 6px 24px rgba(15,90,142,0.38)}
+    .btn-share{width:100%;padding:12px;background:transparent;border:1.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--muted);cursor:pointer;transition:all 0.2s}
+    .btn-share:hover{border-color:var(--green);color:var(--green-dark)}
+
+    @keyframes popIn{from{opacity:0;transform:scale(0.5)}to{opacity:1;transform:scale(1)}}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+    @keyframes drawCircle{to{stroke-dashoffset:0}}
+    @keyframes drawCheck{to{stroke-dashoffset:0}}
+    @keyframes confettiFall{0%{transform:translateY(0) rotate(0deg);opacity:1}100%{transform:translateY(110vh) rotate(720deg);opacity:0}}
+  </style>
+</head>
+<body>
+<div class="confetti-wrap" id="confettiWrap"></div>
+<div class="container">
+  <div class="success-ring">
+    <svg viewBox="0 0 88 88" xmlns="http://www.w3.org/2000/svg">
+      <circle class="check-circle" cx="44" cy="44" r="40"/>
+      <path class="check-mark" d="M26 44 L39 57 L62 31"/>
+    </svg>
+  </div>
+  <h1 class="title">Vote Cast<br>Successfully!</h1>
+  <p class="subtitle">Your vote has been securely recorded.<br>Thank you for participating in democracy.</p>
+
+  <div class="receipt">
+    <div class="receipt-row">
+      <span class="receipt-label">Voted For</span>
+      <span class="receipt-value highlight" id="partyDisplay">—</span>
+    </div>
+    <div class="receipt-row">
+      <span class="receipt-label">Voter ID</span>
+      <span class="receipt-value" id="voterIdDisplay">—</span>
+    </div>
+    <div class="receipt-row">
+      <span class="receipt-label">Date &amp; Time</span>
+      <span class="receipt-value" id="timestampDisplay">—</span>
+    </div>
+    <div class="receipt-row">
+      <span class="receipt-label">Receipt ID</span>
+      <span class="receipt-value receipt-id" id="receiptId">—</span>
+    </div>
+  </div>
+
+  <div class="actions">
+    <a href="results.html" class="btn-results">📊 View Live Results</a>
+    <button class="btn-share" onclick="shareVote()">📤 Share My Participation</button>
+  </div>
+</div>
+
+<script>
+  document.getElementById('partyDisplay').textContent = localStorage.getItem('selectedParty') || 'Unknown';
+  document.getElementById('voterIdDisplay').textContent = localStorage.getItem('voterId') || '—';
+  document.getElementById('timestampDisplay').textContent = new Date().toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  document.getElementById('receiptId').textContent = 'TN-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).slice(2,6).toUpperCase();
+
+  setTimeout(() => {
+    const colors = ['#1a7abf','#1a9e5c','#0f5a8e','#0e6e3e','#bde3f7','#d4f0e4'];
+    const wrap = document.getElementById('confettiWrap');
+    for (let i=0;i<65;i++) {
+      const el = document.createElement('div'); el.className='confetti-piece';
+      el.style.cssText=`left:${Math.random()*100}%;background:${colors[Math.floor(Math.random()*colors.length)]};width:${7+Math.random()*8}px;height:${7+Math.random()*8}px;border-radius:${Math.random()>0.5?'50%':'3px'};animation-duration:${2+Math.random()*3}s;animation-delay:${Math.random()*0.8}s;`;
+      wrap.appendChild(el); setTimeout(()=>el.remove(),5000);
+    }
+  }, 700);
+
+  function shareVote() {
+    const text = `I cast my vote in the Tamil Nadu Online Election! 🗳️ Receipt: ${document.getElementById('receiptId').textContent}`;
+    if (navigator.share) { navigator.share({title:'I Voted!',text}); }
+    else { navigator.clipboard.writeText(text).then(()=>alert('Copied!')); }
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tamil Nadu Online Voting — Login</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Tiro+Tamil:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --sky:         #e8f4fd;
+      --sky-mid:     #bde3f7;
+      --blue:        #1a7abf;
+      --blue-dark:   #0f5a8e;
+      --blue-deep:   #0b3d60;
+      --green:       #1a9e5c;
+      --green-dark:  #0e6e3e;
+      --green-light: #d4f0e4;
+      --white:       #ffffff;
+      --ink:         #0d1f2d;
+      --muted:       #526273;
+      --border:      #cde6f5;
+      --shadow:      0 8px 40px rgba(15,90,142,0.13);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--sky);
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 24px 20px;
+      position: relative; overflow: hidden;
+    }
+    body::before {
+      content: ''; position: fixed; inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 10% 90%, rgba(26,154,92,0.12) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 40% at 90% 10%, rgba(26,122,191,0.14) 0%, transparent 60%),
+        radial-gradient(ellipse 80% 60% at 50% 50%, rgba(255,255,255,0.55) 0%, transparent 80%);
+      pointer-events: none;
+    }
+    body::after {
+      content: ''; position: fixed; bottom: 0; left: 0; right: 0; height: 180px;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 180'%3E%3Cpath fill='rgba(26,122,191,0.07)' d='M0,90 C360,160 1080,20 1440,90 L1440,180 L0,180 Z'/%3E%3Cpath fill='rgba(26,154,92,0.05)' d='M0,130 C480,60 960,160 1440,130 L1440,180 L0,180 Z'/%3E%3C/svg%3E") no-repeat bottom center / cover;
+      pointer-events: none;
+    }
+
+    .page-wrap { position: relative; z-index: 1; width: 100%; max-width: 480px; }
+
+    /* ── Government Header ── */
+    .gov-header {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-bottom: none;
+      border-radius: 12px 12px 0 0;
+      padding: 18px 24px 16px;
+      display: flex; align-items: center; gap: 16px;
+      animation: fadeDown 0.5s ease both;
+    }
+    .tn-logo {
+      width: 64px; height: 64px; flex-shrink: 0; object-fit: contain;
+      filter: drop-shadow(0 2px 6px rgba(15,90,142,0.15));
+    }
+    .gov-text { flex: 1; }
+    .gov-name-en {
+      font-size: 15px; font-weight: 600; color: var(--blue-dark); line-height: 1.3;
+    }
+    .gov-name-ta {
+      font-family: 'Tiro Tamil', serif;
+      font-size: 14px; color: var(--green-dark); margin-top: 3px;
+    }
+    .gov-vdivider { width: 1px; height: 44px; background: var(--border); flex-shrink: 0; }
+    .gov-dept { font-size: 11px; color: var(--muted); text-align: right; line-height: 1.6; }
+    .gov-dept strong { display: block; font-size: 12px; color: var(--blue-dark); }
+
+    /* India flag stripe */
+    .flag-strip {
+      height: 5px;
+      background: linear-gradient(90deg, #ff9933 33.33%, #fff 33.33% 66.66%, #138808 66.66%);
+      animation: fadeDown 0.5s ease both 0.05s;
+    }
+    /* TN blue accent under flag */
+    .tn-strip {
+      height: 4px;
+      background: linear-gradient(90deg, var(--blue-dark), var(--green-dark));
+      animation: fadeDown 0.5s ease both 0.08s;
+    }
+
+    /* ── Card ── */
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-top: none;
+      border-radius: 0 0 12px 12px;
+      padding: 32px 38px 38px;
+      box-shadow: var(--shadow);
+      animation: fadeUp 0.6s ease both 0.12s;
+    }
+
+    .card-eyebrow {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 11px; font-weight: 600;
+      letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--green-dark); margin-bottom: 8px;
+    }
+    .card-eyebrow::before {
+      content: ''; display: block;
+      width: 18px; height: 2px;
+      background: var(--green); border-radius: 2px;
+    }
+    .card-title {
+      font-size: 26px; font-weight: 600; color: var(--ink);
+      line-height: 1.25; margin-bottom: 4px;
+    }
+    .card-subtitle { font-size: 13px; color: var(--muted); font-weight: 300; margin-bottom: 26px; }
+
+    .divider { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; }
+    .divider-line { flex: 1; height: 1px; background: var(--border); }
+    .divider-text { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #9bb5c8; }
+
+    .field { margin-bottom: 16px; }
+    .field label { display: block; font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 7px; }
+    .field-wrap { position: relative; }
+    .field-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 15px; pointer-events: none; opacity: 0.5; }
+    .field input {
+      width: 100%; padding: 12px 14px 12px 38px;
+      border: 1.5px solid var(--border); border-radius: 8px;
+      background: var(--sky); font-family: 'DM Sans', sans-serif;
+      font-size: 14px; color: var(--ink); outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+    .field input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(26,122,191,0.12); background: var(--white); }
+    .field input::placeholder { color: #a8c3d4; }
+    .field-error { display: none; font-size: 12px; color: #c0392b; margin-top: 5px; }
+    .field.error input { border-color: #e74c3c; }
+    .field.error .field-error { display: block; }
+
+    .otp-notice {
+      background: var(--green-light); border: 1px solid #a8dfc5;
+      border-radius: 8px; padding: 10px 14px;
+      font-size: 12px; color: var(--green-dark);
+      margin-bottom: 22px; display: flex; align-items: flex-start; gap: 8px;
+    }
+
+    .btn {
+      width: 100%; padding: 14px;
+      background: linear-gradient(135deg, var(--blue), var(--blue-dark));
+      color: #fff; border: none; border-radius: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px; font-weight: 600; letter-spacing: 0.05em;
+      cursor: pointer; position: relative; overflow: hidden;
+      transition: opacity 0.2s, transform 0.1s, box-shadow 0.2s;
+      box-shadow: 0 4px 18px rgba(15,90,142,0.28);
+    }
+    .btn:hover { opacity: 0.92; box-shadow: 0 6px 24px rgba(15,90,142,0.38); }
+    .btn:active { transform: translateY(1px); }
+    .btn.loading { pointer-events: none; opacity: 0.72; }
+    .btn-spinner { display: none; width: 15px; height: 15px; border: 2px solid rgba(255,255,255,0.35); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; position: absolute; right: 18px; top: 50%; transform: translateY(-50%); }
+    .btn.loading .btn-spinner { display: block; }
+
+    .card-footer { margin-top: 18px; text-align: center; font-size: 12px; color: var(--muted); display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .security-tag { display: inline-flex; align-items: center; gap: 4px; background: var(--sky); border: 1px solid var(--border); padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 500; color: var(--blue-dark); }
+
+    .bottom-bar { margin-top: 14px; text-align: center; font-size: 11px; color: #7aafc7; animation: fadeUp 0.6s ease both 0.3s; }
+
+    .toast-container { position: fixed; top: 20px; right: 20px; z-index: 999; display: flex; flex-direction: column; gap: 10px; }
+    .toast { background: var(--ink); color: #fff; padding: 12px 16px; border-radius: 8px; font-size: 13px; max-width: 280px; animation: slideIn 0.3s ease; display: flex; align-items: center; gap: 8px; }
+    .toast.error { background: #c0392b; }
+    .toast.success { background: var(--green-dark); }
+
+    @keyframes fadeDown { from { opacity:0; transform:translateY(-14px); } to { opacity:1; transform:none; } }
+    @keyframes fadeUp   { from { opacity:0; transform:translateY(18px);  } to { opacity:1; transform:none; } }
+    @keyframes slideIn  { from { opacity:0; transform:translateX(28px);  } to { opacity:1; transform:none; } }
+    @keyframes spin     { to { transform: translateY(-50%) rotate(360deg); } }
+
+    @media (max-width: 520px) {
+      .card { padding: 26px 20px 30px; }
+      .gov-header { padding: 14px 16px; gap: 12px; }
+      .gov-vdivider, .gov-dept { display: none; }
+      .tn-logo { width: 54px; height: 54px; }
+    }
+  </style>
+</head>
+<body>
+<div class="toast-container" id="toastContainer"></div>
+
+<div class="page-wrap">
+
+  <!-- Government Header with Tamil Nadu Logo -->
+  <div class="gov-header">
+    <img class="tn-logo"
+      src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/TamilNadu_Logo.svg/546px-TamilNadu_Logo.svg.png"
+      alt="Government of Tamil Nadu Emblem"
+      onerror="this.src=''; this.outerHTML='<div style=\'width:64px;height:64px;background:linear-gradient(135deg,#1a7abf,#0e6e3e);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0;\'>🏛️</div>';"
+    />
+    <div class="gov-text">
+      <div class="gov-name-en">Government of Tamil Nadu</div>
+      <div class="gov-name-ta">தமிழ்நாடு அரசு</div>
+    </div>
+    <div class="gov-vdivider"></div>
+    <div class="gov-dept">
+      <strong>Online Voting Portal</strong>
+      State Election Commission
+    </div>
+  </div>
+
+  <div class="flag-strip"></div>
+  <div class="tn-strip"></div>
+
+  <div class="card">
+    <div class="card-eyebrow">Voter Authentication</div>
+    <h1 class="card-title">Voter Login</h1>
+    <p class="card-subtitle">Enter your registered mobile number and Voter ID to receive an OTP</p>
+
+    <div class="divider">
+      <div class="divider-line"></div>
+      <span class="divider-text">Identity Verification</span>
+      <div class="divider-line"></div>
+    </div>
+
+    <div class="field" id="mobileField">
+      <label>Mobile Number</label>
+      <div class="field-wrap">
+        <span class="field-icon">📱</span>
+        <input type="tel" id="mobile" placeholder="10-digit registered mobile" maxlength="10" inputmode="numeric"/>
+      </div>
+      <span class="field-error">Please enter a valid 10-digit mobile number</span>
+    </div>
+
+    <div class="field" id="voterField">
+      <label>Voter ID</label>
+      <div class="field-wrap">
+        <span class="field-icon">🪪</span>
+        <input type="text" id="voterId" placeholder="e.g. TN/01/123/456789" maxlength="20"/>
+      </div>
+      <span class="field-error">Voter ID must be at least 6 characters</span>
+    </div>
+
+    <div class="otp-notice">
+      🔐 <span>A One-Time Password will be generated for demo. In production this is delivered via SMS.</span>
+    </div>
+
+    <button class="btn" id="sendBtn" onclick="sendOTP()">
+      Send OTP →
+      <div class="btn-spinner"></div>
+    </button>
+
+    <div class="card-footer">
+      <span class="security-tag">🔒 256-bit Encrypted</span>
+      Your vote is secret &amp; secure
+    </div>
+  </div>
+
+  <div class="bottom-bar">© Tamil Nadu State Election Commission &nbsp;·&nbsp; Secure Voting Portal</div>
+</div>
+
+<script>
+  const RATE_LIMIT_KEY = 'otp_attempts';
+  const MAX_ATT = 5, LOCK_DUR = 15 * 60 * 1000;
+
+  function isRateLimited() {
+    const d = JSON.parse(localStorage.getItem(RATE_LIMIT_KEY) || '{}');
+    if (d.lockedUntil && Date.now() < d.lockedUntil) {
+      return `Too many attempts. Wait ${Math.ceil((d.lockedUntil - Date.now()) / 60000)} min(s).`;
+    }
+    return false;
+  }
+  function recordAttempt() {
+    const d = JSON.parse(localStorage.getItem(RATE_LIMIT_KEY) || '{}');
+    d.count = (d.count || 0) + 1;
+    if (d.count >= MAX_ATT) { d.lockedUntil = Date.now() + LOCK_DUR; d.count = 0; }
+    localStorage.setItem(RATE_LIMIT_KEY, JSON.stringify(d));
+  }
+  function showToast(msg, type = 'info') {
+    const c = document.getElementById('toastContainer');
+    const t = document.createElement('div'); t.className = `toast ${type}`;
+    t.innerHTML = `<span>${type==='error'?'⚠️':type==='success'?'✅':'ℹ️'}</span> ${msg}`;
+    c.appendChild(t); setTimeout(() => t.remove(), 4000);
+  }
+  function validate() {
+    let ok = true;
+    const m = document.getElementById('mobile').value.trim();
+    const v = document.getElementById('voterId').value.trim();
+    document.getElementById('mobileField').classList.remove('error');
+    document.getElementById('voterField').classList.remove('error');
+    if (!/^\d{10}$/.test(m)) { document.getElementById('mobileField').classList.add('error'); ok = false; }
+    if (v.length < 6)         { document.getElementById('voterField').classList.add('error');  ok = false; }
+    return ok;
+  }
+  function sendOTP() {
+    const lim = isRateLimited(); if (lim) { showToast(lim,'error'); return; }
+    if (!validate()) return;
+    const btn = document.getElementById('sendBtn');
+    btn.classList.add('loading'); btn.childNodes[0].textContent = 'Sending… ';
+    recordAttempt();
+    setTimeout(() => {
+      const m = document.getElementById('mobile').value.trim();
+      const v = document.getElementById('voterId').value.trim().toUpperCase();
+      const otp = Math.floor(100000 + Math.random() * 900000).toString();
+      localStorage.setItem('otp', otp); localStorage.setItem('mobile', m);
+      localStorage.setItem('voterId', v); localStorage.setItem('otpExpiry', Date.now() + 5*60*1000);
+      localStorage.removeItem('voted');
+      btn.classList.remove('loading');
+      showToast(`OTP sent! Your OTP is: ${otp}`, 'success');
+      setTimeout(() => { window.location.href = 'otp.html'; }, 1800);
+    }, 1200);
+  }
+  document.getElementById('mobile').addEventListener('input', function() { this.value = this.value.replace(/\D/g,''); });
+</script>
+</body>
+</html>

@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tamil Nadu Voting — OTP Verification</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --sky: #e8f4fd; --blue: #1a7abf; --blue-dark: #0f5a8e; --blue-deep: #0b3d60;
+      --green: #1a9e5c; --green-dark: #0e6e3e; --green-light: #d4f0e4;
+      --white: #ffffff; --ink: #0d1f2d; --muted: #526273;
+      --border: #cde6f5; --shadow: 0 8px 40px rgba(15,90,142,0.13);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'DM Sans', sans-serif; background: var(--sky);
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 20px; position: relative; overflow: hidden;
+    }
+    body::before {
+      content: ''; position: fixed; inset: 0;
+      background: radial-gradient(ellipse 70% 50% at 80% 20%, rgba(26,122,191,0.1) 0%, transparent 60%),
+                  radial-gradient(ellipse 60% 50% at 20% 80%, rgba(26,154,92,0.1) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .container { position: relative; z-index: 1; width: 100%; max-width: 420px; }
+
+    .back-link { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); text-decoration: none; margin-bottom: 20px; transition: color 0.2s; animation: fadeDown 0.5s ease both; }
+    .back-link:hover { color: var(--blue-dark); }
+
+    .card {
+      background: var(--white); border: 1px solid var(--border);
+      border-radius: 12px; padding: 40px 40px 36px;
+      box-shadow: var(--shadow); position: relative; overflow: hidden;
+      text-align: center; animation: fadeUp 0.6s ease both 0.1s;
+    }
+    .card::before { content: ''; position: absolute; top:0; left:0; right:0; height: 4px; background: linear-gradient(90deg, var(--blue), var(--green)); }
+
+    .otp-icon {
+      width: 62px; height: 62px;
+      background: linear-gradient(135deg, var(--blue), var(--blue-dark));
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 26px; margin: 0 auto 18px;
+      box-shadow: 0 4px 20px rgba(15,90,142,0.25);
+    }
+    .card-title { font-size: 24px; font-weight: 600; color: var(--ink); margin-bottom: 7px; }
+    .card-subtitle { font-size: 13px; color: var(--muted); font-weight: 300; margin-bottom: 30px; }
+    .mobile-display { font-weight: 500; color: var(--blue-dark); }
+
+    /* OTP Boxes */
+    .otp-inputs { display: flex; gap: 9px; justify-content: center; margin-bottom: 26px; }
+    .otp-inputs input {
+      width: 48px; height: 56px;
+      border: 1.5px solid var(--border); border-radius: 8px;
+      background: var(--sky); font-size: 22px; font-weight: 700;
+      text-align: center; color: var(--ink); outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .otp-inputs input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(26,122,191,0.12); transform: scale(1.06); background: var(--white); }
+    .otp-inputs input.filled { border-color: var(--green); background: rgba(26,154,92,0.06); }
+    .otp-inputs.error input { border-color: #e74c3c; animation: shake 0.4s ease; }
+
+    /* Timer */
+    .timer-wrap { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 20px; }
+    .timer-ring { position: relative; width: 38px; height: 38px; }
+    .timer-ring svg { transform: rotate(-90deg); }
+    .timer-ring circle { fill: none; stroke-width: 3; }
+    .timer-ring .bg { stroke: var(--border); }
+    .timer-ring .prog { stroke: var(--blue); transition: stroke-dashoffset 1s linear; }
+    .timer-text { position: absolute; inset:0; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; color: var(--ink); }
+    .timer-label { font-size: 13px; color: var(--muted); }
+    .timer-label span { color: var(--blue-dark); font-weight: 500; }
+
+    .resend-wrap { margin-bottom: 18px; }
+    .resend-btn { background: none; border: none; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 13px; color: var(--muted); transition: color 0.2s; }
+    .resend-btn:not(:disabled):hover { color: var(--green-dark); text-decoration: underline; }
+    .resend-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn {
+      width: 100%; padding: 14px;
+      background: linear-gradient(135deg, var(--blue), var(--blue-dark));
+      color: #fff; border: none; border-radius: 8px;
+      font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600;
+      cursor: pointer; transition: opacity 0.2s, transform 0.1s, box-shadow 0.2s;
+      box-shadow: 0 4px 18px rgba(15,90,142,0.28);
+    }
+    .btn:hover { opacity: 0.9; box-shadow: 0 6px 24px rgba(15,90,142,0.38); }
+    .btn:active { transform: translateY(1px); }
+
+    .attempts-info { margin-top: 18px; font-size: 12px; color: var(--muted); }
+    .attempts-pips { display: flex; justify-content: center; gap: 6px; margin-top: 6px; }
+    .pip { width: 8px; height: 8px; border-radius: 50%; background: var(--border); transition: background 0.3s; }
+    .pip.used { background: #e74c3c; }
+
+    .toast-container { position: fixed; top: 20px; right: 20px; z-index: 999; display: flex; flex-direction: column; gap: 10px; }
+    .toast { background: var(--ink); color: #fff; padding: 12px 16px; border-radius: 8px; font-size: 13px; max-width: 280px; animation: slideIn 0.3s ease; display: flex; align-items: center; gap: 8px; }
+    .toast.error { background: #c0392b; }
+    .toast.success { background: var(--green-dark); }
+
+    @keyframes fadeDown { from{opacity:0;transform:translateY(-14px)} to{opacity:1;transform:none} }
+    @keyframes fadeUp   { from{opacity:0;transform:translateY(18px)}  to{opacity:1;transform:none} }
+    @keyframes slideIn  { from{opacity:0;transform:translateX(28px)}  to{opacity:1;transform:none} }
+    @keyframes shake    { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-7px)} 40%{transform:translateX(7px)} 60%{transform:translateX(-4px)} 80%{transform:translateX(4px)} }
+
+    @media (max-width:460px) {
+      .card { padding: 30px 18px; }
+      .otp-inputs input { width: 40px; height: 48px; font-size: 18px; }
+    }
+  </style>
+</head>
+<body>
+<div class="toast-container" id="toastContainer"></div>
+<div class="container">
+  <a href="index.html" class="back-link">← Back to Login</a>
+  <div class="card">
+    <div class="otp-icon">🔑</div>
+    <h1 class="card-title">Verify OTP</h1>
+    <p class="card-subtitle">A 6-digit code was sent to<br><span class="mobile-display" id="mobileDisplay">your mobile</span></p>
+
+    <div class="otp-inputs" id="otpInputs">
+      <input type="text" maxlength="1" inputmode="numeric" data-idx="0"/>
+      <input type="text" maxlength="1" inputmode="numeric" data-idx="1"/>
+      <input type="text" maxlength="1" inputmode="numeric" data-idx="2"/>
+      <input type="text" maxlength="1" inputmode="numeric" data-idx="3"/>
+      <input type="text" maxlength="1" inputmode="numeric" data-idx="4"/>
+      <input type="text" maxlength="1" inputmode="numeric" data-idx="5"/>
+    </div>
+
+    <div class="timer-wrap">
+      <div class="timer-ring">
+        <svg width="38" height="38" viewBox="0 0 38 38">
+          <circle class="bg" cx="19" cy="19" r="16"/>
+          <circle class="prog" id="timerProg" cx="19" cy="19" r="16" stroke-dasharray="100.5" stroke-dashoffset="0"/>
+        </svg>
+        <div class="timer-text" id="timerText">5:00</div>
+      </div>
+      <span class="timer-label">Expires in <span id="timerCountdown">5:00</span></span>
+    </div>
+
+    <div class="resend-wrap">
+      <button class="resend-btn" id="resendBtn" disabled onclick="resendOTP()">Resend OTP</button>
+    </div>
+
+    <button class="btn" onclick="verifyOTP()">Verify &amp; Proceed →</button>
+
+    <div class="attempts-info">
+      Attempts remaining
+      <div class="attempts-pips" id="attemptPips">
+        <div class="pip"></div><div class="pip"></div><div class="pip"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let attemptsLeft = 3;
+  const OTP_DURATION = 300;
+  let timerInterval;
+
+  const mobile = localStorage.getItem('mobile') || '';
+  if (mobile) {
+    document.getElementById('mobileDisplay').textContent = mobile.replace(/(\d{3})(\d{3})(\d{4})/, '$1-$2-$3');
+  }
+
+  const inputs = document.querySelectorAll('.otp-inputs input');
+  inputs.forEach((inp, i) => {
+    inp.addEventListener('input', e => {
+      e.target.value = e.target.value.replace(/\D/g, '');
+      if (e.target.value && i < 5) inputs[i+1].focus();
+      e.target.classList.toggle('filled', !!e.target.value);
+      if (i === 5 && e.target.value) verifyOTP();
+    });
+    inp.addEventListener('keydown', e => { if (e.key === 'Backspace' && !inp.value && i > 0) inputs[i-1].focus(); });
+    inp.addEventListener('paste', e => {
+      e.preventDefault();
+      const p = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g,'').slice(0,6);
+      p.split('').forEach((ch, j) => { if (inputs[j]) { inputs[j].value = ch; inputs[j].classList.add('filled'); } });
+      if (p.length >= 6) verifyOTP();
+    });
+  });
+
+  function startTimer() {
+    const expiry = parseInt(localStorage.getItem('otpExpiry') || 0);
+    const circ = 100.5;
+    clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+      const rem = Math.max(0, Math.floor((expiry - Date.now()) / 1000));
+      const d = `${Math.floor(rem/60)}:${(rem%60).toString().padStart(2,'0')}`;
+      document.getElementById('timerText').textContent = d;
+      document.getElementById('timerCountdown').textContent = d;
+      document.getElementById('timerProg').style.strokeDashoffset = circ * (1 - rem/OTP_DURATION);
+      if (rem <= 30) document.getElementById('timerProg').style.stroke = '#e74c3c';
+      if (rem <= 0) {
+        clearInterval(timerInterval);
+        document.getElementById('resendBtn').disabled = false;
+        showToast('OTP expired. Please resend.', 'error');
+      }
+    }, 1000);
+  }
+  startTimer();
+
+  function showToast(msg, type='info') {
+    const c = document.getElementById('toastContainer');
+    const t = document.createElement('div'); t.className=`toast ${type}`;
+    t.innerHTML=`<span>${type==='error'?'⚠️':'✅'}</span> ${msg}`;
+    c.appendChild(t); setTimeout(()=>t.remove(),4000);
+  }
+  function updatePips() {
+    document.querySelectorAll('.pip').forEach((p,i) => p.classList.toggle('used', i >= attemptsLeft));
+  }
+  function verifyOTP() {
+    const entered = Array.from(inputs).map(i=>i.value).join('');
+    if (entered.length < 6) { showToast('Enter all 6 digits','error'); return; }
+    const saved = localStorage.getItem('otp');
+    const expiry = parseInt(localStorage.getItem('otpExpiry') || 0);
+    if (Date.now() > expiry) { showToast('OTP expired. Request a new one.','error'); return; }
+    if (entered === saved) {
+      clearInterval(timerInterval);
+      showToast('OTP Verified!','success');
+      setTimeout(() => { window.location.href='vote.html'; }, 1200);
+    } else {
+      attemptsLeft = Math.max(0, attemptsLeft - 1);
+      updatePips();
+      document.getElementById('otpInputs').classList.add('error');
+      setTimeout(() => document.getElementById('otpInputs').classList.remove('error'), 500);
+      inputs.forEach(i => { i.value=''; i.classList.remove('filled'); });
+      inputs[0].focus();
+      if (attemptsLeft === 0) {
+        showToast('Too many wrong attempts.','error');
+        setTimeout(() => { window.location.href='index.html'; }, 2000);
+      } else {
+        showToast(`Wrong OTP. ${attemptsLeft} attempt(s) left.`,'error');
+      }
+    }
+  }
+  function resendOTP() {
+    const otp = Math.floor(100000 + Math.random()*900000).toString();
+    localStorage.setItem('otp', otp); localStorage.setItem('otpExpiry', Date.now()+OTP_DURATION*1000);
+    attemptsLeft = 3; updatePips();
+    inputs.forEach(i => { i.value=''; i.classList.remove('filled'); }); inputs[0].focus();
+    document.getElementById('resendBtn').disabled = true;
+    document.getElementById('timerProg').style.stroke = 'var(--blue)';
+    startTimer(); showToast(`New OTP: ${otp}`,'success');
+  }
+  inputs[0].focus(); updatePips();
+</script>
+</body>
+</html>
